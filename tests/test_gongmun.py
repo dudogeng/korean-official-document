@@ -29,6 +29,13 @@ class TextTests(unittest.TestCase):
             p=Path(tmp)/"x.hwpx";render_hwpx(example,p);self.assertEqual(check_hwpx(p),[])
     def test_money_with_prefix(self):
         self.assertNotIn("MONEY002",self.codes(EXAMPLE.replace("가상교육장","가상교육장 비용 금100,000원(금십만원)")))
+    def test_internal_without_sender(self):
+        internal=EXAMPLE.replace("별숲가상교육원장(기록교육팀장)","내부결재").replace("발신  솔바람가상행정원장\n","")
+        self.assertEqual(lint(internal),[])
+    def test_time_zero(self):self.assertIn("TIME003",self.codes(EXAMPLE.replace("14:00","7:09")))
+    def test_two_ta(self):
+        from render import INDENT_PT
+        self.assertEqual(INDENT_PT,15)
     def test_multi_recipient(self):self.assertIn("RECIPIENTS",self.codes(EXAMPLE.replace("별숲가상교육원장(기록교육팀장)","수신자 참조")))
     def test_attachment_quantity(self):self.assertIn("ATTACH001",self.codes(EXAMPLE.replace("안내문 1부.","안내문.")))
 class RenderTests(unittest.TestCase):
