@@ -3,7 +3,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 import re
-from render import BODY_FONT,TITLE_FONT,BODY_PT,TITLE_PT,INDENT_PT,MARGINS
+from render import BODY_FONT,TITLE_FONT,BODY_PT,TITLE_PT,INDENT_PT,ATTACH_INDENT_PT,MARGINS
 from gongmun import FIELD, MARKERS
 
 def near(x,y,tol=.07):
@@ -22,7 +22,7 @@ def expected(text,index,state):
         for level,pat in enumerate(MARKERS):
             if pat.match(text.lstrip()): return BODY_FONT,BODY_PT,level*INDENT_PT,state
         return BODY_FONT,BODY_PT,INDENT_PT,state
-    if state=="attachments": return BODY_FONT,BODY_PT,INDENT_PT*1.5 if MARKERS[0].match(text.lstrip()) else 0,state
+    if state=="attachments": return BODY_FONT,BODY_PT,ATTACH_INDENT_PT if MARKERS[0].match(text.lstrip()) else 0,state
     return BODY_FONT,BODY_PT,0,state
 
 def check_hwpx(path):

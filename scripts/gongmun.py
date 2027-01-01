@@ -91,6 +91,7 @@ def lint(text: str) -> list[Issue]:
             add("warning","TIME001",i,"24시간제 HH:MM 표기 확인")
         for m in TIME.finditer(value):
             h, mi = map(int, m.groups())
+            if len(m.group(1)) != 2: add("warning","TIME003",i,"한 자리 시각은 07:09처럼 0을 붙여 표시")
             if h > 23 or mi > 59:
                 add("error", "TIME002", i, "시각 범위 오류")
         if role == "body":
@@ -101,8 +102,11 @@ def lint(text: str) -> list[Issue]:
                     add("warning", "MONEY001", i, "금액 한글 병기 확인(표·통계 등 예외 검토)")
                 elif m.group(2).removeprefix("금") not in {expected, "일"+expected}:
                     add("warning", "MONEY002", i, f"금액과 한글 병기 대조: {expected}원")
-    for key in ("수신","제목","발신"):
+    internal = any(r=="수신" and v=="내부결재" for r,v,_ in rows)
+    for key in ("수신","제목") if internal else ("수신","제목","발신"):
         if key not in seen: add("error", "REQUIRED", 1, f"{key} 필드 누락")
+    if internal and "발신" in seen: add("warning","INTERNAL_SENDER",seen["발신"],"발신할 필요 없는 내부결재에는 발신 명의 생략")
+    if "수신" in seen and "제목" in seen and seen["수신"] >= seen["제목"]: add("error","ORDER",1,"수신란은 제목 앞에 위치해야 합니다.")
     if all(k in seen for k in ("수신","제목","발신")) and not seen["수신"] < seen["제목"] < seen["발신"]:
         add("error", "ORDER", 1, "두문 → 본문 → 결문 순서 확인")
     if any(r=="수신" and v=="수신자 참조" for r,v,_ in rows) and "수신자" not in seen:

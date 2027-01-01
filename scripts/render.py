@@ -8,7 +8,8 @@ from gongmun import records, lint
 BODY_FONT = "휴먼명조"
 TITLE_FONT = "HY헤드라인M"
 BODY_PT, TITLE_PT = 15, 16
-INDENT_PT = 30  # 한글 전각 2타를 15pt × 2로 근사
+INDENT_PT = 15  # 편람 52쪽: 2타 = 한글 1자(전각 15pt 근사)
+ATTACH_INDENT_PT = 45  # 붙임(한글 2자)과 공백 2타 뒤 번호 정렬
 INDENT_MM = INDENT_PT * 25.4 / 72
 MARGINS = dict(top=20, bottom=10, left=20, right=20)
 
@@ -21,7 +22,7 @@ def layout(text):
             if val.startswith("붙임"): attachments = True
             # 항목 번호의 위치는 입력한 단계로, 일반 문장은 첫 줄 두 타.
             numbered=__import__("re").match(r"(?:\d+[.)]|[가-힣][.)]|\([\d가-힣]+\)|[①-⑳㉮-㉻])\s",val.lstrip())
-            yield role,val.lstrip(),INDENT_PT * 1.5 if attachments and numbered and not val.startswith("붙임") else leading/2*INDENT_PT if numbered else 0 if attachments else INDENT_PT
+            yield role,val.lstrip(),ATTACH_INDENT_PT if attachments and numbered and not val.startswith("붙임") else leading/2*INDENT_PT if numbered else 0 if attachments else INDENT_PT
         else: yield role,f"{role}  {val}",0
 
 def render_hwpx(text, output):
